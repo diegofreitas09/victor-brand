@@ -1,0 +1,6 @@
+// service-worker.js
+const CACHE_NAME = 'victor-brand-v2';
+const ASSETS = ['/', '/index.html', '/manifest.json', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css', 'https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap'];
+self.addEventListener('install', (event) => { event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', (event) => { event.waitUntil(caches.keys().then((cacheNames) => Promise.all(cacheNames.map((name) => name !== CACHE_NAME ? caches.delete(name) : undefined)))); self.clients.claim(); });
+self.addEventListener('fetch', (event) => { event.respondWith(caches.match(event.request).then((cachedResponse) => { if (cachedResponse) return cachedResponse; return fetch(event.request).then((response) => { if (!response || response.status !== 200 || response.type !== 'basic') return response; const responseToCache = response.clone(); caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache)); return response; }).catch(() => { if (event.request.mode === 'navigate') return caches.match('/index.html'); return new Response('Offline - Victor Brand', {status:503,statusText:'Offline'}); }); })); });
